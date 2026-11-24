@@ -6,6 +6,7 @@ import {
   Stack,
   Toolbar,
   Typography,
+  Tab
 } from '@mui/material';
 import { Link as RouterLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../features/auth/hooks/useAuth';

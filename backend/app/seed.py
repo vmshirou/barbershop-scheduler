@@ -184,7 +184,7 @@ def schedule_turns_for_barber(
     workday: Workday,
     services: list[Service],
     clients: list[Client],
-    turns_per_barber: int = 3,
+    turns_per_barber: int = 4,
 ) -> int:
     """
     Programa turnos para un barbero en una jornada específica.
@@ -271,7 +271,7 @@ def schedule_turns_for_barber(
             id_workday=workday.id,
             id_barber=barber.id,
             start_time=start_time_t,
-            state=random.choice([TurnStateEnum.PENDING, TurnStateEnum.PENDING]),
+            state=random.choice([TurnStateEnum.NO_SHOW, TurnStateEnum.PENDING, TurnStateEnum.SERVED]),
         )
         db.add(turn)
         planted += 1
@@ -287,7 +287,7 @@ def create_workdays(
     barbers: list[User],
     services: list[Service],
     clients: list[Client],
-    start_date: date = date(2025, 1, 1),
+    start_date: date = date(2026, 1, 1),
     days: int = 5,
     turns_per_barber: int = 3,
 ) -> list[Workday]:
@@ -331,11 +331,11 @@ def create_workdays(
 # ---------- Función principal de siembra ----------
 
 def run_seed(
-    num_barbers: int = 3,
-    num_clients: int = 10,
+    num_barbers: int = 4,
+    num_clients: int = 30,
     num_services: int = 6,
-    num_workdays: int = 5,
-    turns_per_barber: int = 3,
+    num_workdays: int = 60,
+    turns_per_barber: int = 5,
 ) -> None:
     """Ejecuta el seed completo."""
     Base.metadata.create_all(bind=engine)  # Crear tablas si no existen

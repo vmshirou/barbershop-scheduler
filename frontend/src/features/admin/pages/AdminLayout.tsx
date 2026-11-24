@@ -29,6 +29,12 @@ export function AdminLayout() {
             component={RouterLink}
             to="/admin/usuarios"
           />
+          <Tab 
+            label="Reportes" 
+            value="reportes" 
+            component={RouterLink} 
+            to="/admin/reportes" 
+          />
         </Tabs>
       </Box>
 

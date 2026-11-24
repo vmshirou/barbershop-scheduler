@@ -11,7 +11,7 @@ import { JornadaPage } from '../features/workdays/pages/WorkdayPage';
 import { AppLayout } from '../components/layout/AppLayout';
 import { HomePage } from '../pages/HomePage';
 import { NotFoundPage } from '../pages/NotFoundPage';
-
+import { ReportsPage } from '../features/reports/pages/ReportPage';
 export const router = createBrowserRouter([
   { path: '/login', element: <LoginPage /> },
   {
@@ -34,6 +34,7 @@ export const router = createBrowserRouter([
                   { path: 'clientes', element: <ClientsPage /> },
                   { path: 'servicios', element: <ServicesPage /> },
                   { path: 'usuarios', element: <UsersPage /> },
+                  { path: 'reportes', element: <ReportsPage /> },
                 ],
               },
             ],

@@ -2,6 +2,10 @@
 from app.schemas.auth import Token, TokenData
 from app.schemas.client import ClientBase, ClientCreate, ClientRead, ClientUpdate, ClientBrief
 from app.schemas.day import WorkdayBase, WorkdayCreate, WorkdayRead, WorkdayUpdate
+from app.schemas.reports import (
+    ReportsBundle, KpiSummary, RevenuePoint, BarberRevenue,
+    ServicePopularity, TopClient, HourlyDistribution, ReportsParams
+)
 from app.schemas.service import ServiceBase, ServiceCreate, ServiceRead, ServiceUpdate, ServiceBrief
 from app.schemas.turn import (
     TurnBase, TurnCreate, TurnRead, TurnReadDetailed, TurnUpdate, StateTurnUpdate
@@ -15,4 +19,6 @@ __all__ = [
     "ServiceBase", "ServiceCreate", "ServiceRead", "ServiceUpdate", "ServiceBrief",
     "TurnBase", "TurnCreate", "TurnRead", "TurnReadDetailed", "TurnUpdate", "StateTurnUpdate",
     "UserBase", "UserCreate", "UserRead", "UserUpdate", "UserBrief",
+    "ReportsBundle", "KpiSummary", "RevenuePoint", "BarberRevenue",
+    "ServicePopularity", "TopClient", "HourlyDistribution", "ReportsParams",
 ]
