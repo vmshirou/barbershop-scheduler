@@ -1,7 +1,21 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
-  Alert, Button, CircularProgress, FormControl, InputLabel,
-  MenuItem, Select, Stack, Typography,
+  Alert,
+  Button,
+  Card,
+  CardContent,
+  CircularProgress,
+  FormControl,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
+  Stack,
+  Tooltip,
+  Typography,
+  Chip,
+  Avatar,
+  Divider,
 } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useApiResource } from '../../../hooks/useApiResource';
@@ -15,6 +29,10 @@ import { WorkdayEditDialog } from '../components/WorkdayEditDialog';
 import { formatDateLabel } from '../../../utils/date';
 import { minutesToTime, timeToMinutes } from '../../../utils/time';
 import type { Appointment } from '../../../types/domain';
+import AddIcon from '@mui/icons-material/Add';
+import EditIcon from '@mui/icons-material/Edit';
+import DeleteIcon from '@mui/icons-material/Delete';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 export function JornadaPage() {
   const { date } = useParams<{ date: string }>();
@@ -24,17 +42,13 @@ export function JornadaPage() {
   const fetchData = useCallback(async () => {
     if (!date) throw new Error('Fecha no especificada');
 
-    // Fetch all workdays and find the one matching the date
     const workdays = await listWorkdays();
     const jornada = workdays.find((w) => w.datestamp === date) ?? null;
     if (!jornada) {
       return { jornada: null, appointments: [], clients: [], services: [], barbers: [] };
     }
 
-    // Fetch complete workday detail (appointments, clients, services, barbers)
-    // The backend returns different data based on user role (admin vs barber)
     const detail = await getWorkdayDetail(Number(jornada.id));
-    console.log(detail);
     return {
       jornada: detail.workday,
       appointments: detail.appointments,
@@ -42,7 +56,7 @@ export function JornadaPage() {
       services: detail.services,
       barbers: detail.barbers,
     };
-  }, [date, user?.id, user?.rol]);
+  }, [date]);
 
   const { data, loading, error, reload } = useApiResource(fetchData);
 
@@ -58,24 +72,23 @@ export function JornadaPage() {
     if (!data || !user) return;
     if (user.rol === 'BARBER') {
       setSelectedBarberId(user.id);
-    } else if (data.barbers.length > 0 && !selectedBarberId) {
+    } else if (isAdmin && data.barbers.length > 0 && !selectedBarberId) {
       const firstBarber = data.barbers[0];
       setSelectedBarberId(firstBarber?.id ?? '');
     }
-  }, [data, user, selectedBarberId]);
+  }, [data, user, isAdmin, selectedBarberId]);
 
-  const barbers = useMemo(
-    () => data?.barbers ?? [],
-    [data],
-  );
+  const barbers = useMemo(() => data?.barbers ?? [], [data]);
 
   const visibleAppointments = useMemo(() => {
     if (!data) return [];
     if (user?.rol === 'BARBER') {
       return data.appointments;
     }
+    // For ADMIN: if no barber selected, show all appointments; otherwise filter by selected barber
+    if (isAdmin && !selectedBarberId) return data.appointments;
     return data.appointments.filter((a) => a.id_barber === selectedBarberId);
-  }, [data, user, selectedBarberId]);
+  }, [data, user, isAdmin, selectedBarberId]);
 
   if (!date) return <Alert severity="error">Fecha inválida</Alert>;
   if (loading) return <CircularProgress />;
@@ -84,17 +97,39 @@ export function JornadaPage() {
 
   if (!data.jornada) {
     return (
-      <Stack spacing={2}>
-        <Typography variant="h4">{formatDateLabel(date)}</Typography>
-        <Alert severity="info">No hay jornada creada para este día.</Alert>
-        <Stack direction="row" spacing={1}>
-          <Button onClick={() => navigate('/calendario')}>Volver al calendario</Button>
-          {isAdmin && (
-            <Button variant="contained" onClick={() => setCreateJornadaOpen(true)}>
-              Crear jornada
-            </Button>
-          )}
-        </Stack>
+      <Stack spacing={3}>
+        <Card sx={{ p: 3 }}>
+          <CardContent>
+            <Stack spacing={2} direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
+              <Stack spacing={0.5}>
+                <Typography
+                  variant="h4"
+                  sx={{
+                    fontFamily: "'Bebas Neue', sans-serif",
+                    fontWeight: 400,
+                    letterSpacing: '0.02em',
+                    color: '#F5F0E8',
+                  }}
+                >
+                  {formatDateLabel(date)}
+                </Typography>
+                <Typography variant="body1" sx={{ color: '#A0A0A0' }}>
+                  No hay jornada creada para este día.
+                </Typography>
+              </Stack>
+              <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap' }}>
+                <Button variant="outlined" startIcon={<ArrowBackIcon fontSize="small" />} onClick={() => navigate('/calendario')}>
+                  Volver al calendario
+                </Button>
+                {isAdmin && (
+                  <Button variant="contained" startIcon={<AddIcon fontSize="small" />} onClick={() => setCreateJornadaOpen(true)}>
+                    Crear jornada
+                  </Button>
+                )}
+              </Stack>
+            </Stack>
+          </CardContent>
+        </Card>
         <WorkdayCreateDialog
           open={createJornadaOpen}
           datestamp={date}
@@ -137,48 +172,98 @@ export function JornadaPage() {
   };
 
   return (
-    <Stack spacing={2}>
-      <Stack
-        direction={{ xs: 'column', md: 'row' }}
-        sx={{justifyContent: "space-between", alignItems: { xs: 'flex-start', md: 'center' }}}
-        spacing={2}
-      >
-        <Stack spacing={0.5}>
-          <Typography variant="h4">{formatDateLabel(date)}</Typography>
-          <Typography color="text.secondary">
-            Jornada {jornada.start_time} – {minutesToTime(jornadaEnd)} ({jornada.duration} min)
-          </Typography>
-        </Stack>
-
-        <Stack direction="row" spacing={1} sx={{flexWrap: "wrap"}}>
-          <Button onClick={() => navigate('/calendario')}>Volver</Button>
-          {isAdmin && (
-            <>
-              <Button onClick={() => setEditJornadaOpen(true)}>Editar jornada</Button>
-              <Button variant="contained" onClick={handleCreateAppointment}>
-                Nuevo turno
-              </Button>
-            </>
-          )}
-        </Stack>
-      </Stack>
-
-      {isAdmin && barbers.length > 0 && (
-        <FormControl size="small" sx={{ minWidth: 220 }}>
-          <InputLabel id="jornada-barber">Peluquero</InputLabel>
-          <Select
-            labelId="jornada-barber"
-            label="Peluquero"
-            value={selectedBarberId}
-            onChange={(e) => setSelectedBarberId(e.target.value)}
+    <Stack spacing={3}>
+      {/* Header Card */}
+      <Card sx={{ p: 2 }}>
+        <CardContent>
+          <Stack
+            direction={{ xs: 'column', md: 'row' }}
+            sx={{ justifyContent: 'space-between', alignItems: { xs: 'flex-start', md: 'center' } }}
+            spacing={2}
           >
-            {barbers.map((b) => (
-              <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
+            <Stack spacing={0.5}>
+              <Stack direction="row" spacing={1} sx={{ alignItems: 'center', flexWrap: 'wrap' }}>
+                <Typography
+                  variant="h4"
+                  sx={{
+                    fontFamily: "'Bebas Neue', sans-serif",
+                    fontWeight: 400,
+                    letterSpacing: '0.02em',
+                    color: '#F5F0E8',
+                  }}
+                >
+                  {formatDateLabel(date)}
+                </Typography>
+                <Chip
+                  label="Activa"
+                  size="small"
+                  color="success"
+                  variant="outlined"
+                  sx={{
+                    borderColor: '#6FCF97',
+                    color: '#6FCF97',
+                    fontWeight: 500,
+                  }}
+                />
+              </Stack>
+              <Typography variant="body1" sx={{ color: '#A0A0A0' }}>
+                Jornada {jornada.start_time} – {minutesToTime(jornadaEnd)} ({jornada.duration} min)
+              </Typography>
+            </Stack>
+
+            <Stack direction="row" spacing={1.5} sx={{ flexWrap: 'wrap' }}>
+              <Button variant="outlined" startIcon={<ArrowBackIcon fontSize="small" />} onClick={() => navigate('/calendario')}>
+                Volver
+              </Button>
+              {isAdmin && (
+                <>
+                  <Button variant="outlined" onClick={() => setEditJornadaOpen(true)}>Editar jornada</Button>
+                  <Button variant="contained" startIcon={<AddIcon fontSize="small" />} onClick={handleCreateAppointment}>
+                    Nuevo turno
+                  </Button>
+                </>
+              )}
+            </Stack>
+          </Stack>
+        </CardContent>
+      </Card>
+
+      {/* Barber Selector (Admin only) */}
+      {isAdmin && barbers.length > 0 && (
+        <Card sx={{ p: 2 }}>
+          <CardContent>
+            <FormControl size="small" sx={{ minWidth: 260 }}>
+              <InputLabel id="jornada-barber" sx={{ color: '#A0A0A0' }}>
+                Peluquero
+              </InputLabel>
+              <Select
+                labelId="jornada-barber"
+                label="Peluquero"
+                value={selectedBarberId}
+                onChange={(e) => setSelectedBarberId(e.target.value)}
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    backgroundColor: '#2A2A2A',
+                  },
+                }}
+              >
+                {barbers.map((b) => (
+                  <MenuItem key={b.id} value={b.id}>
+                    <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
+                      <Avatar sx={{ width: 28, height: 28, fontSize: '0.75rem', backgroundColor: '#C9A96E', color: '#121212' }}>
+                        {b.name.charAt(0).toUpperCase()}
+                      </Avatar>
+                      {b.name}
+                    </Stack>
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </CardContent>
+        </Card>
       )}
 
+      {/* Timeline */}
       <JornadaTimeline
         jornada={jornada}
         appointments={visibleAppointments}
@@ -188,13 +273,11 @@ export function JornadaPage() {
         currentUserId={user?.id ?? ''}
         isAdmin={isAdmin}
         onChangeStatus={() => void reload()}
-        onEditAppointment={(appt) => {
-          setEditingAppointment(appt);
-          setAppointmentFormOpen(true);
-        }}
+        onEditAppointment={handleEditAppointment}
         onDeleteAppointment={handleDeleteAppointment}
       />
 
+      {/* Dialogs */}
       <WorkdayEditDialog
         open={editJornadaOpen}
         jornada={jornada}

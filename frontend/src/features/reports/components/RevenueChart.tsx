@@ -15,11 +15,12 @@ export function RevenueChart({ data }: RevenueChartProps) {
           data: data.map((d) => d.revenue),
           label: 'Ingresos',
           area: true,
-          color: '#6d4c41',
+          color: '#C9A96E',
         },
       ]}
       margin={{ top: 20, right: 20, bottom: 40, left: 60 }}
       grid={{ vertical: false, horizontal: true }}
+      skipAnimation={false}
     />
   );
 }

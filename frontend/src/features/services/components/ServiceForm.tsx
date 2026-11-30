@@ -9,10 +9,14 @@ import {
   InputAdornment,
   Stack,
   TextField,
+  Box,
+  Typography
 } from '@mui/material';
 import { ApiError } from '../../../api/client';
 import { createService, updateService } from '../api';
 import type { Service } from '../../../types/domain';
+import ContentCutIcon from '@mui/icons-material/ContentCut';
+import EditIcon from '@mui/icons-material/Edit';
 
 interface ServiceFormProps {
   open: boolean;
@@ -89,13 +93,52 @@ export function ServiceForm({ open, initial, onClose, onSaved }: ServiceFormProp
   };
 
   return (
-    <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
+    <Dialog
+      open={open}
+      onClose={onClose}
+      fullWidth
+      maxWidth="sm"
+      sx={{ '& .MuiDialog-paper': { borderRadius: 14 } }}
+    >
       <form onSubmit={handleSubmit} noValidate>
-        <DialogTitle>{initial ? 'Editar servicio' : 'Nuevo servicio'}</DialogTitle>
-
-        <DialogContent>
-          <Stack spacing={2} sx={{ mt: 1 }}>
-            {serverError && <Alert severity="error">{serverError}</Alert>}
+        <DialogTitle sx={{ px: 3, py: 2, borderBottom: '1px solid #333333' }}>
+          <Stack direction="row" spacing={1} sx={{alignItems: "center"}}>
+            <Box
+              sx={{
+                p: 1,
+                backgroundColor: 'rgba(201, 169, 110, 0.15)',
+                borderRadius: 8,
+              }}
+            >
+              {initial ? (
+                <EditIcon sx={{ fontSize: 20, color: '#C9A96E' }} />
+              ) : (
+                <ContentCutIcon sx={{ fontSize: 20, color: '#C9A96E' }} />
+              )}
+            </Box>
+            <Typography
+              variant="h6"
+              sx={{ fontFamily: "'Bebas Neue', sans-serif", fontWeight: 400 }}
+            >
+              {initial ? 'Editar servicio' : 'Nuevo servicio'}
+            </Typography>
+          </Stack>
+        </DialogTitle>
+        <DialogContent sx={{ p: 3 }}>
+          <Stack spacing={2.5}>
+            {serverError && (
+              <Alert
+                severity="error"
+                sx={{
+                  borderRadius: 8,
+                  backgroundColor: 'rgba(207, 102, 121, 0.15)',
+                  border: '1px solid rgba(207, 102, 121, 0.3)',
+                  color: '#E89AA0',
+                }}
+              >
+                {serverError}
+              </Alert>
+            )}
 
             <TextField
               label="Nombre"
@@ -106,6 +149,11 @@ export function ServiceForm({ open, initial, onClose, onSaved }: ServiceFormProp
               required
               autoFocus
               fullWidth
+              sx={{
+                '& .MuiOutlinedInput-root': {
+                  backgroundColor: '#2A2A2A',
+                },
+              }}
             />
 
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
@@ -123,6 +171,11 @@ export function ServiceForm({ open, initial, onClose, onSaved }: ServiceFormProp
                 }}
                 required
                 fullWidth
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    backgroundColor: '#2A2A2A',
+                  },
+                }}
               />
               <TextField
                 label="Precio"
@@ -140,16 +193,42 @@ export function ServiceForm({ open, initial, onClose, onSaved }: ServiceFormProp
                 }}
                 required
                 fullWidth
+                sx={{
+                  '& .MuiOutlinedInput-root': {
+                    backgroundColor: '#2A2A2A',
+                  },
+                }}
               />
             </Stack>
           </Stack>
         </DialogContent>
-
-        <DialogActions>
-          <Button onClick={onClose} disabled={submitting}>
+        <DialogActions sx={{ px: 3, py: 2, borderTop: '1px solid #333333', gap: 1 }}>
+          <Button
+            onClick={onClose}
+            disabled={submitting}
+            variant="outlined"
+            sx={{ borderColor: '#333333', color: '#F5F0E8' }}
+          >
             Cancelar
           </Button>
-          <Button type="submit" variant="contained" disabled={submitting}>
+          <Button
+            type="submit"
+            variant="contained"
+            disabled={submitting || hasErrors}
+            sx={{
+              py: 1,
+              px: 3,
+              backgroundColor: '#C9A96E',
+              color: '#121212',
+              '&:hover': {
+                backgroundColor: '#D8C194',
+              },
+              '&:disabled': {
+                backgroundColor: 'rgba(201, 169, 110, 0.5)',
+                color: 'rgba(18, 18, 18, 0.7)',
+              },
+            }}
+          >
             {submitting ? 'Guardando...' : 'Guardar'}
           </Button>
         </DialogActions>

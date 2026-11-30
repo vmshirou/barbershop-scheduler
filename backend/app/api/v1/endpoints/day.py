@@ -58,7 +58,9 @@ def crear(data: WorkdayCreate, db: Session = Depends(get_db)):
     db.refresh(j)
     return j
 
-
+# TODO Arreglar para que cuando se le quiera editar el tiempo y ya tenga turnos añadidos, no se le 
+# pueda poner menos tiempo si afecta a algun turno, al igual que se le quiere editar la hora de inicio,
+# verificar que no afecte al primer turno en caso de que tenga turnos añadidos
 @router.put(
     "/{id}", response_model=WorkdayRead,
     dependencies=[Depends(require_admin)],

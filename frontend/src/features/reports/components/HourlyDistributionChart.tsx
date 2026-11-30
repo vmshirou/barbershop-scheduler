@@ -14,10 +14,11 @@ export function HourlyDistributionChart({ data }: HourlyDistributionChartProps) 
         {
           data: data.map((d) => d.count),
           label: 'Turnos',
-          color: '#00897b',
+          color: '#C9A96E',
         },
       ]}
       margin={{ top: 20, right: 20, bottom: 40, left: 40 }}
+      skipAnimation={false}
     />
   );
 }

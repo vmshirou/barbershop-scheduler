@@ -16,10 +16,11 @@ export function BarberRevenueChart({ data }: BarberRevenueChartProps) {
         {
           data: data.map((d) => d.revenue),
           label: 'Ingresos',
-          color: '#6d4c41',
+          color: '#C9A96E',
         },
       ]}
       margin={{ top: 20, right: 20, bottom: 40, left: 100 }}
+      skipAnimation={false}
     />
   );
 }
