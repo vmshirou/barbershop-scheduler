@@ -8,7 +8,6 @@ import {
   IconButton,
   Tooltip,
   Avatar,
-  Divider,
 } from '@mui/material';
 import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -126,7 +125,6 @@ function AppointmentCard({
   onDeleteAppointment?: (appt: Appointment) => void;
 }) {
   const statusConfig = STATUS_CONFIG[appointment.state];
-  const duration = service?.duration ?? 0;
 
   return (
     <Card

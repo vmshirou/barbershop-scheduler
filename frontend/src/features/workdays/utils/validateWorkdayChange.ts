@@ -16,7 +16,7 @@ export function validateWorkdayChange(params: {
 
   const ranges = appointments.map((a) => {
     const start = timeToMinutes(a.start_time);
-    const duration = services.find((s) => s.id === a.service_id)?.duration ?? 0;
+    const duration = services.find((s) => s.id === a.id_service)?.duration ?? 0;
     return { start, end: start + duration };
   });
 

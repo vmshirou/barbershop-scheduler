@@ -6,6 +6,7 @@ import { useAuth } from '../../auth/hooks/useAuth';
 import { deleteUser, listUsers } from '../api';
 import { UserForm } from '../components/UserForm';
 import { UserList } from '../components/UserList';
+import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import type { User } from '../../../types/domain';
 
 export function UsersPage() {
@@ -13,14 +14,26 @@ export function UsersPage() {
   const { data, loading, error, reload } = useApiResource(listUsers);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<User | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<User | null>(null);
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
-  const handleDelete = async (user: User) => {
-    if (!window.confirm(`¿Eliminar a ${user.name}?`)) return;
+  const handleDelete = (user: User) => {
+    setActionError(null);
+    setDeleteTarget(user);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleteSubmitting(true);
     try {
-      await deleteUser(user.id);
+      await deleteUser(deleteTarget.id);
+      setDeleteTarget(null);
       void reload();
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : 'No se pudo eliminar');
+      setActionError(err instanceof Error ? err.message : 'No se pudo eliminar');
+    } finally {
+      setDeleteSubmitting(false);
     }
   };
 
@@ -42,6 +55,19 @@ export function UsersPage() {
 
       {loading && <CircularProgress />}
       {error && <Alert severity="error">{error}</Alert>}
+      {actionError && (
+        <Alert
+          severity="error"
+          sx={{
+            borderRadius: 8,
+            backgroundColor: 'rgba(207, 102, 121, 0.15)',
+            border: '1px solid rgba(207, 102, 121, 0.3)',
+            color: '#E89AA0',
+          }}
+        >
+          {actionError}
+        </Alert>
+      )}
       {data && currentUser && (
         <UserList
           users={data}
@@ -59,6 +85,24 @@ export function UsersPage() {
         initial={editing}
         onClose={() => setFormOpen(false)}
         onSaved={() => void reload()}
+      />
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="Eliminar usuario"
+        message={
+          deleteTarget
+            ? `¿Eliminar a ${deleteTarget.name}? Esta acción no se puede deshacer.`
+            : ''
+        }
+        confirmLabel="Eliminar"
+        cancelLabel="Cancelar"
+        busy={deleteSubmitting}
+        onConfirm={() => void handleConfirmDelete()}
+        onClose={() => {
+          setDeleteTarget(null);
+          setActionError(null);
+        }}
       />
     </Stack>
   );

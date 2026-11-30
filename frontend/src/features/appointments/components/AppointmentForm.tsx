@@ -116,7 +116,6 @@ export function AppointmentForm({
 
   const selectedClient = clients.find((c) => c.id === clientId);
   const selectedService = services.find((s) => s.id === serviceId);
-  const selectedBarber = barbers.find((b) => b.id === barberId);
 
   return (
     <Dialog

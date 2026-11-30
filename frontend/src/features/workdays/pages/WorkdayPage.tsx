@@ -6,16 +6,13 @@ import {
   CardContent,
   CircularProgress,
   FormControl,
-  IconButton,
   InputLabel,
   MenuItem,
   Select,
   Stack,
-  Tooltip,
   Typography,
   Chip,
   Avatar,
-  Divider,
 } from '@mui/material';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useApiResource } from '../../../hooks/useApiResource';
@@ -26,12 +23,11 @@ import { AppointmentForm } from '../../appointments/components/AppointmentForm';
 import { JornadaTimeline } from '../../appointments/components/WorkdayTimeline';
 import { WorkdayCreateDialog } from '../components/WorkdayCreateDialog';
 import { WorkdayEditDialog } from '../components/WorkdayEditDialog';
+import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import { formatDateLabel } from '../../../utils/date';
 import { minutesToTime, timeToMinutes } from '../../../utils/time';
 import type { Appointment } from '../../../types/domain';
 import AddIcon from '@mui/icons-material/Add';
-import EditIcon from '@mui/icons-material/Edit';
-import DeleteIcon from '@mui/icons-material/Delete';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 
 export function JornadaPage() {
@@ -65,6 +61,9 @@ export function JornadaPage() {
   const [editJornadaOpen, setEditJornadaOpen] = useState(false);
   const [appointmentFormOpen, setAppointmentFormOpen] = useState(false);
   const [editingAppointment, setEditingAppointment] = useState<Appointment | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Appointment | null>(null);
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const isAdmin = user?.rol === 'ADMIN';
 
@@ -150,24 +149,33 @@ export function JornadaPage() {
 
   const handleEditAppointment = (appt: Appointment) => {
     if (!isAdmin) {
-      window.alert('Solo el admin puede editar turnos');
+      setActionError('Solo el admin puede editar turnos');
       return;
     }
     setEditingAppointment(appt);
     setAppointmentFormOpen(true);
   };
 
-  const handleDeleteAppointment = async (appt: Appointment) => {
+  const handleDeleteAppointment = (appt: Appointment) => {
     if (!isAdmin) {
-      window.alert('Solo el admin puede eliminar turnos');
+      setActionError('Solo el admin puede eliminar turnos');
       return;
     }
-    if (!window.confirm('¿Eliminar este turno?')) return;
+    setActionError(null);
+    setDeleteTarget(appt);
+  };
+
+  const handleConfirmDeleteAppointment = async () => {
+    if (!deleteTarget) return;
+    setDeleteSubmitting(true);
     try {
-      await deleteAppointment(Number(appt.id));
+      await deleteAppointment(Number(deleteTarget.id));
+      setDeleteTarget(null);
       void reload();
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : 'No se pudo eliminar');
+      setActionError(err instanceof Error ? err.message : 'No se pudo eliminar');
+    } finally {
+      setDeleteSubmitting(false);
     }
   };
 
@@ -277,6 +285,20 @@ export function JornadaPage() {
         onDeleteAppointment={handleDeleteAppointment}
       />
 
+      {actionError && (
+        <Alert
+          severity="error"
+          sx={{
+            borderRadius: 8,
+            backgroundColor: 'rgba(207, 102, 121, 0.15)',
+            border: '1px solid rgba(207, 102, 121, 0.3)',
+            color: '#E89AA0',
+          }}
+        >
+          {actionError}
+        </Alert>
+      )}
+
       {/* Dialogs */}
       <WorkdayEditDialog
         open={editJornadaOpen}
@@ -298,6 +320,24 @@ export function JornadaPage() {
         defaultBarberId={selectedBarberId}
         onClose={() => setAppointmentFormOpen(false)}
         onSaved={() => void reload()}
+      />
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="Eliminar turno"
+        message={
+          deleteTarget
+            ? '¿Eliminar este turno? Esta acción no se puede deshacer.'
+            : ''
+        }
+        confirmLabel="Eliminar"
+        cancelLabel="Cancelar"
+        busy={deleteSubmitting}
+        onConfirm={() => void handleConfirmDeleteAppointment()}
+        onClose={() => {
+          setDeleteTarget(null);
+          setActionError(null);
+        }}
       />
     </Stack>
   );

@@ -8,7 +8,6 @@ import {
   DialogTitle,
   Stack,
   TextField,
-  Avatar,
   Box,
   Typography
 } from '@mui/material';

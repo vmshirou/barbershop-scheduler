@@ -43,15 +43,15 @@ export function findConflict(params: {
   }
 
   const conflict = appointments
-    .filter((a) => a.id !== excludeAppointmentId && a.barber_id === barberId)
+    .filter((a) => a.id !== excludeAppointmentId && a.id_barber === barberId)
     .find((a) => {
       const aStart = timeToMinutes(a.start_time);
-      const aDuration = services.find((s) => s.id === a.service_id)?.duration ?? 0;
+      const aDuration = services.find((s) => s.id === a.id_service)?.duration ?? 0;
       return rangesOverlap(start, end, aStart, aStart + aDuration);
     });
 
   if (conflict) {
-    const aDuration = services.find((s) => s.id === conflict.service_id)?.duration ?? 0;
+    const aDuration = services.find((s) => s.id === conflict.id_service)?.duration ?? 0;
     const aEnd = timeToMinutes(conflict.start_time) + aDuration;
     return {
       type: 'overlap',

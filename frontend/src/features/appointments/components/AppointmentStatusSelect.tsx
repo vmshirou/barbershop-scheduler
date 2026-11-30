@@ -1,4 +1,4 @@
-import { FormControl, InputLabel, MenuItem, Select, Stack, Box, Typography, type SelectChangeEvent } from '@mui/material';
+import { FormControl, MenuItem, Select, Stack, Box, Typography, type SelectChangeEvent } from '@mui/material';
 import { useState } from 'react';
 import type { AppointmentStatus } from '../../../types/domain';
 import { updateAppointmentStatus } from '../api';

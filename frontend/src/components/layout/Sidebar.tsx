@@ -1,6 +1,6 @@
 import { Box, Drawer, List, ListItemButton, ListItemIcon, ListItemText, Divider, Typography, Stack, IconButton, Avatar, Tooltip } from '@mui/material';
 import { NavLink, useLocation } from 'react-router-dom';
-import {  ChevronLeft, Home, CalendarMonth, People, MiscellaneousServices, Person, Assessment, Logout, ExpandMore } from '@mui/icons-material';
+import {  ChevronLeft, Home, CalendarMonth, People, MiscellaneousServices, Person, Assessment, Logout } from '@mui/icons-material';
 import { useState } from 'react';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 
@@ -111,7 +111,7 @@ export function Sidebar({ open, onClose, variant = 'persistent' }: SidebarProps)
               key={item.path}
               to={item.path}
               onClick={onClose}
-              style={({ isActive: active }) => ({
+              style={() => ({
                 textDecoration: 'none',
                 color: 'inherit',
               })}
@@ -162,7 +162,7 @@ export function Sidebar({ open, onClose, variant = 'persistent' }: SidebarProps)
             <NavLink
               to="/calendario"
               onClick={onClose}
-              style={({ isActive: active }) => ({
+              style={() => ({
                 textDecoration: 'none',
                 color: 'inherit',
               })}
@@ -228,7 +228,7 @@ export function Sidebar({ open, onClose, variant = 'persistent' }: SidebarProps)
                   key={item.path}
                   to={item.path}
                   onClick={onClose}
-                  style={({ isActive: active }) => ({
+                  style={() => ({
                     textDecoration: 'none',
                     color: 'inherit',
                   })}

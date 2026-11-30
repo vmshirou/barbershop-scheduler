@@ -7,10 +7,9 @@ interface KpiCardProps {
   value: string;
   hint?: string;
   trend?: 'up' | 'down';
-  iconColor?: string;
 }
 
-export function KpiCard({ label, value, hint, trend, iconColor = '#C9A96E' }: KpiCardProps) {
+export function KpiCard({ label, value, hint, trend }: KpiCardProps) {
   return (
     <Card variant="outlined" sx={{ height: '100%', borderColor: '#333333' }}>
       <CardContent>

@@ -5,12 +5,16 @@ import { useApiResource } from '../../../hooks/useApiResource';
 import { deleteClient, listClients } from '../api';
 import { ClientForm } from '../components/ClientForm';
 import { ClientList } from '../components/ClientList';
+import { ConfirmDialog } from '../../../components/ConfirmDialog';
 import type { Client } from '../../../types/domain';
 
 export function ClientsPage() {
   const { data, loading, error, reload } = useApiResource(listClients);
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Client | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<Client | null>(null);
+  const [deleteSubmitting, setDeleteSubmitting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const handleCreate = () => {
     setEditing(null);
@@ -22,14 +26,22 @@ export function ClientsPage() {
     setFormOpen(true);
   };
 
-  const handleDelete = async (client: Client) => {
-    // Confirmación simple por ahora; en Fase 2 la reemplazamos por ConfirmDialog MUI.
-    if (!window.confirm(`¿Eliminar a ${client.name}?`)) return;
+  const handleDelete = (client: Client) => {
+    setActionError(null);
+    setDeleteTarget(client);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleteSubmitting(true);
     try {
-      await deleteClient(client.id);
+      await deleteClient(deleteTarget.id);
+      setDeleteTarget(null);
       void reload();
     } catch (err) {
-      window.alert(err instanceof Error ? err.message : 'No se pudo eliminar');
+      setActionError(err instanceof Error ? err.message : 'No se pudo eliminar');
+    } finally {
+      setDeleteSubmitting(false);
     }
   };
 
@@ -44,6 +56,19 @@ export function ClientsPage() {
 
       {loading && <CircularProgress />}
       {error && <Alert severity="error">{error}</Alert>}
+      {actionError && (
+        <Alert
+          severity="error"
+          sx={{
+            borderRadius: 8,
+            backgroundColor: 'rgba(207, 102, 121, 0.15)',
+            border: '1px solid rgba(207, 102, 121, 0.3)',
+            color: '#E89AA0',
+          }}
+        >
+          {actionError}
+        </Alert>
+      )}
       {data && (
         <ClientList clients={data} onEdit={handleEdit} onDelete={handleDelete} />
       )}
@@ -53,6 +78,24 @@ export function ClientsPage() {
         initial={editing}
         onClose={() => setFormOpen(false)}
         onSaved={() => void reload()}
+      />
+
+      <ConfirmDialog
+        open={deleteTarget !== null}
+        title="Eliminar cliente"
+        message={
+          deleteTarget
+            ? `¿Eliminar a ${deleteTarget.name}? Esta acción no se puede deshacer.`
+            : ''
+        }
+        confirmLabel="Eliminar"
+        cancelLabel="Cancelar"
+        busy={deleteSubmitting}
+        onConfirm={() => void handleConfirmDelete()}
+        onClose={() => {
+          setDeleteTarget(null);
+          setActionError(null);
+        }}
       />
     </Stack>
   );
