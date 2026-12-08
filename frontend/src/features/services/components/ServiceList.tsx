@@ -43,7 +43,7 @@ export function ServiceList({ services, onEdit, onDelete }: ServiceListProps) {
         backgroundColor: '#1E1E1E',
         border: '1px solid #333333',
         borderRadius: 10,
-        overflow: 'hidden',
+        overflowX: 'auto',
       }}
     >
       <Table stickyHeader>

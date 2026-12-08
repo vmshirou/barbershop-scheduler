@@ -40,10 +40,10 @@ export function ClientList({ clients, onEdit, onDelete }: ClientListProps) {
         backgroundColor: '#1E1E1E',
         border: '1px solid #333333',
         borderRadius: 10,
-        overflow: 'hidden',
+        overflowX: 'auto',
       }}
     >
-      <Table stickyHeader>
+      <Table stickyHeader >
         <TableHead>
           <TableRow sx={{ '& .MuiTableCell-head': { backgroundColor: '#2A2A2A' } }}>
             <TableCell>Cliente</TableCell>
